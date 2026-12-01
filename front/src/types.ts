@@ -1,2 +1,3 @@
 // 画面から使う型（Course・Day など）を置く場所。
-// W1 の型をここへ移すか、w01/timetable.ts から読み込んで export し直すかは自分で決める（PR の「判断の記録」に理由を書く）
+// W1 の型は w01/timetable.ts に置いたまま、ここから export し直す（w01・w02 の読み込みを変えずに済むため）
+export type { Course, Day } from "./w01/timetable.ts";
