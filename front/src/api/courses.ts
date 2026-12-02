@@ -1,6 +1,12 @@
-// 授業の API を呼ぶところ。画面の部品や App.tsx からは fetch を直接呼ばず、ここの関数を使う
+// 授業の API を呼ぶところ。送るのは共通の apiFetch を通す（fetch を直接呼ばない）
 import type { Course } from "../types.ts";
 import { isCourse } from "../w02/api.ts";
+import {
+  apiFetch, failReasonOf, getData, isObject, readJson, toFieldErrors,
+  type ApiResult, type FailReason, type FieldErrors,
+} from "./client.ts";
+
+export type { ApiResult, FailReason, FieldErrors };
 
 // レビュー1件（GET /api/courses/{id} の reviews の中身）
 export type Review = {
@@ -15,18 +21,6 @@ export type CourseDetail = Course & {
   tags: string[];
   reviews: Review[];
 };
-
-// 失敗の理由：通信できない・見つからない（404）・API のほかの失敗・形の不備
-export type FailReason = "network" | "notFound" | "server" | "invalid";
-
-// 取得の結果
-export type ApiResult<T> =
-  | { ok: true; data: T }
-  | { ok: false; reason: FailReason };
-
-function isObject(value: unknown): value is object {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
 
 export function isReview(value: unknown): value is Review {
   return (
@@ -44,29 +38,6 @@ export function isCourseDetail(value: unknown): value is CourseDetail {
     "tags" in value && Array.isArray(value.tags) && value.tags.every((tag) => typeof tag === "string") &&
     "reviews" in value && Array.isArray(value.reviews) && value.reviews.every(isReview)
   );
-}
-
-// { "data": ... } で包まれた本文を取り、中身を check で確かめる
-async function getData<T>(url: string, check: (data: unknown) => data is T): Promise<ApiResult<T>> {
-  let response: Response;
-  try {
-    response = await fetch(url, { headers: { Accept: "application/json" } });
-  } catch {
-    return { ok: false, reason: "network" };
-  }
-  if (response.status === 404) return { ok: false, reason: "notFound" };
-  if (!response.ok) return { ok: false, reason: "server" };
-
-  let body: unknown;
-  try {
-    body = await response.json();
-  } catch {
-    return { ok: false, reason: "invalid" };
-  }
-  if (!isObject(body) || !("data" in body) || !check(body.data)) {
-    return { ok: false, reason: "invalid" };
-  }
-  return { ok: true, data: body.data };
 }
 
 // 1件でも形が合わなければ、全体を不備として扱う
@@ -97,49 +68,23 @@ export type CourseInput = {
   required: boolean;
 };
 
-// 422 のときの、項目ごとのエラーの文（エラーのない項目はキーがない）
-export type FieldErrors = Partial<Record<string, string[]>>;
-
 // 登録・更新の結果：成功・値を断られた（422）・それ以外の失敗
 export type SaveResult =
   | { ok: true; data: Course }
   | { ok: false; reason: "validation"; errors: FieldErrors }
   | { ok: false; reason: FailReason };
 
-// 422 の本文から errors を取り出す（形が合わない項目は捨てる）
-function toFieldErrors(body: unknown): FieldErrors {
-  const errors: FieldErrors = {};
-  if (!isObject(body) || !("errors" in body) || !isObject(body.errors)) return errors;
-  for (const [key, value] of Object.entries(body.errors)) {
-    if (Array.isArray(value)) {
-      errors[key] = value.filter((message): message is string => typeof message === "string");
-    }
-  }
-  return errors;
-}
-
 async function sendCourse(method: "POST" | "PATCH", url: string, input: CourseInput): Promise<SaveResult> {
   let response: Response;
   try {
-    response = await fetch(url, {
-      method,
-      // 本文が JSON だという印を付ける（無いと Laravel が本文を読めない）
-      headers: { "Content-Type": "application/json", Accept: "application/json" },
-      body: JSON.stringify(input),
-    });
+    response = await apiFetch(url, method, input);
   } catch {
     return { ok: false, reason: "network" };
   }
-
-  let body: unknown;
-  try {
-    body = await response.json();
-  } catch {
-    body = null;
-  }
+  const body = await readJson(response);
   if (response.status === 422) return { ok: false, reason: "validation", errors: toFieldErrors(body) };
-  if (response.status === 404) return { ok: false, reason: "notFound" };
-  if (!response.ok) return { ok: false, reason: "server" };
+  const reason = failReasonOf(response);
+  if (reason !== null) return { ok: false, reason };
   if (!isObject(body) || !("data" in body) || !isCourse(body.data)) return { ok: false, reason: "invalid" };
   return { ok: true, data: body.data };
 }

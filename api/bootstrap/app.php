@@ -13,7 +13,8 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+        // 画面（localhost:5173）からの /api へのリクエストに、セッションの Cookie と CSRF の確かめを付ける（Sanctum の SPA 認証）
+        $middleware->statefulApi();
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         // /api で始まるリクエストのエラーは、Accept がなくても JSON で返す（PH2 の画面のエラーは HTML のまま）
