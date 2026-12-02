@@ -31,7 +31,8 @@ export function CourseDetailPanel({ state }: CourseDetailPanelProps) {
         <ul className="flex flex-col gap-2">
           {course.reviews.map((review) => (
             <li key={review.id} className="rounded border border-slate-200 p-2 text-sm">
-              <p>{review.body}</p>
+              {/* 改行はそのまま出す。文字として出すので、タグは効かない */}
+              <p className="whitespace-pre-wrap">{review.body}</p>
               <p className="mt-1 text-xs text-slate-500">
                 {review.author}・{new Date(review.created_at).toLocaleString("ja-JP")}
               </p>

@@ -4,6 +4,7 @@ import type { Course, Day } from "../types.ts";
 import { errorMessages } from "../components/LoadState.ts";
 import { TimetableGrid } from "../components/TimetableGrid.tsx";
 import { useCourses } from "./useCourses.ts";
+import { useIsAdmin } from "../auth/RequireAdmin.tsx";
 
 const dayOptions: { day: Day; label: string }[] = [
   { day: 1, label: "月" },
@@ -25,6 +26,7 @@ export function CoursesPage() {
   const coursesState = useCourses();
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
+  const isAdmin = useIsAdmin();
 
   // 絞り込みは URL から毎回読む（useState に写すと、戻るボタンで URL だけが戻ってしまう）
   const day = parseDay(searchParams.get("day"));
@@ -41,9 +43,12 @@ export function CoursesPage() {
   return (
     <section className="flex flex-col gap-4">
       <h1 className="text-xl font-bold">授業の一覧</h1>
-      <Link to="/courses/new" className="self-start text-blue-700 underline">
-        授業を登録する
-      </Link>
+      {/* 登録へのリンクは職員にだけ出す */}
+      {isAdmin && (
+        <Link to="/courses/new" className="self-start text-blue-700 underline">
+          授業を登録する
+        </Link>
+      )}
       <label className="flex items-center gap-2 text-sm">
         曜日
         <select
