@@ -36,7 +36,10 @@ export default function App() {
     <main className="flex flex-col gap-4 p-4">
       <h1 className="text-xl font-bold">自分の時間割</h1>
       <AddCourseForm courses={courses} onAdd={handleAdd} />
-      {notice !== null && <p className="rounded bg-amber-100 p-2 text-amber-800">{notice}</p>}
+      {/* 知らせの入れ物は常に置き、中の文だけを出し入れする（文が出たときに読み上げソフトが知らせてくれる） */}
+      <div role="status">
+        {notice !== null && <p className="rounded bg-amber-100 p-2 text-amber-800">{notice}</p>}
+      </div>
       <MyCourseList courses={myCourses} onRemove={handleRemove} />
       {/* 表が画面に収まらないときは、表だけを横にスクロールさせる */}
       <div className="overflow-x-auto">
