@@ -16,10 +16,13 @@ export type CourseDetail = Course & {
   reviews: Review[];
 };
 
-// 取得の結果。失敗は「通信できない」「API の失敗」「形の不備」の3つに分ける
+// 失敗の理由：通信できない・見つからない（404）・API のほかの失敗・形の不備
+export type FailReason = "network" | "notFound" | "server" | "invalid";
+
+// 取得の結果
 export type ApiResult<T> =
   | { ok: true; data: T }
-  | { ok: false; reason: "network" | "server" | "invalid" };
+  | { ok: false; reason: FailReason };
 
 function isObject(value: unknown): value is object {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -51,6 +54,7 @@ async function getData<T>(url: string, check: (data: unknown) => data is T): Pro
   } catch {
     return { ok: false, reason: "network" };
   }
+  if (response.status === 404) return { ok: false, reason: "notFound" };
   if (!response.ok) return { ok: false, reason: "server" };
 
   let body: unknown;
