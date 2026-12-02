@@ -1,14 +1,9 @@
 import { useEffect, useState } from "react";
-import { useParams } from "react-router";
+import { Link, useParams } from "react-router";
 import { fetchCourseDetail, type CourseDetail } from "../api/courses.ts";
 import type { LoadState } from "../components/LoadState.ts";
 import { CourseDetailPanel } from "../components/CourseDetailPanel.tsx";
-
-// URL の :id を読む。数字だけでできた文字のときだけ数にする（"abc"・"1abc"・無しは null）
-function parseId(value: string | undefined): number | null {
-  if (value === undefined || !/^[0-9]+$/.test(value)) return null;
-  return Number(value);
-}
+import { parseId } from "./parseId.ts";
 
 // /courses/:id ：授業の詳細
 export function CourseDetailPage() {
@@ -40,8 +35,13 @@ export function CourseDetailPage() {
         : { status: "loading" };
 
   return (
-    <section className="max-w-xl">
+    <section className="flex max-w-xl flex-col gap-3">
       <CourseDetailPanel state={state} />
+      {state.status === "success" && (
+        <Link to={`/courses/${state.data.id}/edit`} className="self-start text-blue-700 underline">
+          この授業を更新する
+        </Link>
+      )}
     </section>
   );
 }

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\CourseRequest;
 use App\Http\Resources\CourseResource;
 use App\Models\Course;
 use Illuminate\Http\Request;
@@ -26,6 +27,22 @@ class CourseController extends Controller
         $courses = $query->orderBy('day')->orderBy('period')->orderBy('id')->get();
 
         return CourseResource::collection($courses);
+    }
+
+    // POST /api/courses（値の決まりは CourseRequest）
+    public function store(CourseRequest $request)
+    {
+        $course = Course::create($request->validated());
+
+        return (new CourseResource($course->fresh()))->response()->setStatusCode(201);
+    }
+
+    // PATCH /api/courses/{course}（送った項目だけを変える）
+    public function update(CourseRequest $request, Course $course)
+    {
+        $course->update($request->validated());
+
+        return new CourseResource($course->fresh());
     }
 
     // GET /api/courses/{course}（タグ名の配列とレビューも付ける）

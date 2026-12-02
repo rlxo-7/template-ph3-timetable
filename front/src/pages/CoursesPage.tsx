@@ -1,5 +1,5 @@
 import type { ChangeEvent } from "react";
-import { useNavigate, useSearchParams } from "react-router";
+import { Link, useNavigate, useSearchParams } from "react-router";
 import type { Course, Day } from "../types.ts";
 import { errorMessages } from "../components/LoadState.ts";
 import { TimetableGrid } from "../components/TimetableGrid.tsx";
@@ -41,6 +41,9 @@ export function CoursesPage() {
   return (
     <section className="flex flex-col gap-4">
       <h1 className="text-xl font-bold">授業の一覧</h1>
+      <Link to="/courses/new" className="self-start text-blue-700 underline">
+        授業を登録する
+      </Link>
       <label className="flex items-center gap-2 text-sm">
         曜日
         <select

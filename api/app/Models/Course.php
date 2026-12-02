@@ -11,6 +11,9 @@ class Course extends Model
 
     public $timestamps = false;
 
+    // API の登録・更新で入れてよい列（W8）
+    protected $fillable = ['code', 'name', 'teacher', 'day', 'period', 'room', 'credits', 'required'];
+
     public function entries()
     {
         return $this->hasMany(TimetableEntry::class);
