@@ -23,6 +23,8 @@ class CourseResource extends JsonResource
             'required' => (bool) $this->required,
             // タグは読み込んだとき（1件の API）だけ、名前の配列で付ける
             'tags' => $this->whenLoaded('tags', fn () => $this->tags->pluck('name')),
+            // レビューも読み込んだとき（1件の API）だけ付ける
+            'reviews' => ReviewResource::collection($this->whenLoaded('reviews')),
         ];
     }
 }

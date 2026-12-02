@@ -3,6 +3,7 @@ import { PeriodCell } from "./PeriodCell.tsx";
 
 type TimetableGridProps = {
   courses: Course[];
+  onSelect?: (course: Course) => void; // 授業を押したときに呼ぶ（省略できる）
 };
 
 // 列は曜日、行は時限から作る（授業のない曜日や時限があっても 5列×6行のまま）
@@ -16,7 +17,7 @@ const days: { day: Day; label: string }[] = [
 const periods = [1, 2, 3, 4, 5, 6];
 
 // 月〜金 × 1〜6限の時間割の表
-export function TimetableGrid({ courses }: TimetableGridProps) {
+export function TimetableGrid({ courses, onSelect }: TimetableGridProps) {
   return (
     <table className="w-full min-w-[640px] table-fixed border-collapse">
       <thead>
@@ -36,6 +37,7 @@ export function TimetableGrid({ courses }: TimetableGridProps) {
             {days.map(({ day }) => (
               <PeriodCell
                 key={day}
+                onSelect={onSelect}
                 courses={courses.filter((course) => course.day === day && course.period === period)}
               />
             ))}
