@@ -64,7 +64,10 @@ export function MyTimetablePage() {
       <h1 className="text-xl font-bold">自分の時間割</h1>
       {coursesState.status === "error" && <p className="text-red-700">{errorMessages[coursesState.reason]}</p>}
       {coursesState.status === "success" && <AddCourseForm courses={coursesState.data} onAdd={handleAdd} />}
-      {notice !== null && <p className="rounded bg-amber-100 p-2 text-amber-800">{notice}</p>}
+      {/* 知らせの入れ物は常に置き、中の文だけを出し入れする（文が出たときに読み上げソフトが知らせてくれる） */}
+      <div role="status">
+        {notice !== null && <p className="rounded bg-amber-100 p-2 text-amber-800">{notice}</p>}
+      </div>
       {entriesState.status === "loading" && <p>読み込み中</p>}
       {entriesState.status === "error" && <p className="text-red-700">{errorMessages[entriesState.reason]}</p>}
       {entriesState.status === "success" && (

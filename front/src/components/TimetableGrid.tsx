@@ -22,9 +22,12 @@ export function TimetableGrid({ courses, onSelect }: TimetableGridProps) {
     <table className="w-full min-w-[640px] table-fixed border-collapse">
       <thead>
         <tr>
-          <th className="w-14 border border-slate-300 bg-slate-100 p-1"></th>
+          {/* 左上のマス。左端の列が時限の列だと、読み上げにだけ伝える */}
+          <th scope="col" className="w-14 border border-slate-300 bg-slate-100 p-1">
+            <span className="sr-only">時限</span>
+          </th>
           {days.map(({ day, label }) => (
-            <th key={day} className="border border-slate-300 bg-slate-100 p-1">
+            <th key={day} scope="col" className="border border-slate-300 bg-slate-100 p-1">
               {label}
             </th>
           ))}
@@ -33,7 +36,9 @@ export function TimetableGrid({ courses, onSelect }: TimetableGridProps) {
       <tbody>
         {periods.map((period) => (
           <tr key={period}>
-            <th className="border border-slate-300 bg-slate-100 p-1">{period}限</th>
+            <th scope="row" className="border border-slate-300 bg-slate-100 p-1">
+              {period}限
+            </th>
             {days.map(({ day }) => (
               <PeriodCell
                 key={day}

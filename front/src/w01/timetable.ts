@@ -25,11 +25,12 @@ export function formatCourse(course: Course): string {
 }
 
 // 指定した曜日の授業だけを返す
-export function coursesOnDay(courses: Course[], day: Day): Course[] {
+// 受け取る配列は readonly にして、関数の中で書き換えられないようにする
+export function coursesOnDay(courses: readonly Course[], day: Day): Course[] {
   return courses.filter((course) => course.day === day);
 }
 
 // 曜日の順、同じ曜日なら時限の順に並べた新しい配列を返す（受け取った配列は並べ替えない）
-export function sortCourses(courses: Course[]): Course[] {
+export function sortCourses(courses: readonly Course[]): Course[] {
   return [...courses].sort((a, b) => a.day - b.day || a.period - b.period);
 }
