@@ -9,6 +9,7 @@ import { CourseNewPage } from "./pages/CourseNewPage.tsx";
 import { CourseEditPage } from "./pages/CourseEditPage.tsx";
 import { LoginPage } from "./pages/LoginPage.tsx";
 import { RequireAuth } from "./auth/RequireAuth.tsx";
+import { RequireAdmin } from "./auth/RequireAdmin.tsx";
 
 export const routes: RouteObject[] = [
   {
@@ -16,10 +17,10 @@ export const routes: RouteObject[] = [
     path: "/",
     element: <Layout />,
     children: [
-      // ログインが要る画面
+      // ログインが要る画面（登録と更新は職員だけ）
       { index: true, element: <RequireAuth><MyTimetablePage /></RequireAuth> },
-      { path: "courses/new", element: <RequireAuth><CourseNewPage /></RequireAuth> },
-      { path: "courses/:id/edit", element: <RequireAuth><CourseEditPage /></RequireAuth> },
+      { path: "courses/new", element: <RequireAdmin><CourseNewPage /></RequireAdmin> },
+      { path: "courses/:id/edit", element: <RequireAdmin><CourseEditPage /></RequireAdmin> },
       // ログインなしで見られる画面
       { path: "login", element: <LoginPage /> },
       { path: "courses", element: <CoursesPage /> },

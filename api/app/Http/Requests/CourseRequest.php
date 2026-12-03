@@ -13,10 +13,12 @@ class CourseRequest extends FormRequest
 {
     private const DAY_LABELS = [1 => '月', 2 => '火', 3 => '水', 4 => '木', 5 => '金'];
 
-    // W10 で教務課の人だけに絞る。今週はだれでも登録・更新できる（開いている穴）
+    // 教務課の職員だけが登録・更新できる。職員かどうかは、ログイン中の人のデータベースの行（is_admin）で決める
+    // （送られた値やメールアドレス・id では決めない）。authorize は値の確かめより先に動くので、
+    // 学生が決まりに合わない値を送っても 422 ではなく 403 になり、使われている授業コードなどを教えずに済む
     public function authorize(): bool
     {
-        return true;
+        return $this->user()?->is_admin === true;
     }
 
     // 更新のときの、今の授業（登録のときは null）
@@ -42,8 +44,8 @@ class CourseRequest extends FormRequest
             // 英大文字2〜3文字と3桁の数字。ほかの授業と重ならない（更新では自分自身を除く）
             'code' => [$required, 'string', 'regex:/^[A-Z]{2,3}[0-9]{3}$/', Rule::unique('courses', 'code')->ignore($current?->id)],
             'name' => [$required, 'string', 'max:100'],
-            // 担当は空でもよい（空の文字は null に置き換わってから確かめられる）
-            'teacher' => ['nullable', 'string', 'max:100'],
+            // 担当は空でもよい（空の文字は null に置き換わってから確かめられる）。教務課の要望で50文字まで
+            'teacher' => ['nullable', 'string', 'max:50'],
             'day' => [$required, 'integer', 'between:1,5'],
             'period' => [$required, 'integer', 'between:1,6'],
             'room' => $roomRules,
@@ -63,7 +65,7 @@ class CourseRequest extends FormRequest
             'name.string' => '授業名は文字で入力してください',
             'name.max' => '授業名は100文字までで入力してください',
             'teacher.string' => '担当は文字で入力してください',
-            'teacher.max' => '担当は100文字までで入力してください',
+            'teacher.max' => '担当は50文字までで入力してください',
             'day.required' => '曜日は必須です',
             'day.integer' => '曜日は1〜5で入力してください',
             'day.between' => '曜日は1〜5で入力してください',

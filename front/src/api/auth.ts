@@ -5,6 +5,7 @@ export type User = {
   id: number;
   name: string;
   email: string;
+  is_admin: boolean; // 教務課の職員なら true
 };
 
 function isUser(value: unknown): value is User {
@@ -12,7 +13,8 @@ function isUser(value: unknown): value is User {
     isObject(value) &&
     "id" in value && typeof value.id === "number" &&
     "name" in value && typeof value.name === "string" &&
-    "email" in value && typeof value.email === "string"
+    "email" in value && typeof value.email === "string" &&
+    "is_admin" in value && typeof value.is_admin === "boolean"
   );
 }
 
