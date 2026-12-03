@@ -30,6 +30,10 @@ export function LoginPage() {
   const [failMessage, setFailMessage] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
+  // ログインしているかを確かめている間はフォームを出さない
+  // （確かめの古い応答（401）がログインのあとに届いて、ログアウトの状態に戻されるのを防ぐ）
+  if (auth.status === "checking") return <p>読み込み中</p>;
+
   // すでにログインしていれば、元の画面へ
   if (auth.status === "authenticated" && !submitting) return <Navigate to={from} replace />;
 
