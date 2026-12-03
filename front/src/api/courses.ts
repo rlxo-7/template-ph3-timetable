@@ -77,8 +77,11 @@ function isCourseList(value: unknown): value is Course[] {
 }
 
 // GET /api/courses
-export function fetchCourses(): Promise<ApiResult<Course[]>> {
-  return getData("/api/courses", isCourseList);
+export async function fetchCourses(): Promise<ApiResult<Course[]>> {
+  const result = await getData("/api/courses", isCourseList);
+  // 一覧の 404 は「見つからない授業」ではなく API の失敗なので、W6 の文言にする
+  if (!result.ok && result.reason === "notFound") return { ok: false, reason: "server" };
+  return result;
 }
 
 // GET /api/courses/{id}
