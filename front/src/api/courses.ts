@@ -28,7 +28,9 @@ export function isReview(value: unknown): value is Review {
     "id" in value && typeof value.id === "number" &&
     "body" in value && typeof value.body === "string" &&
     "author" in value && typeof value.author === "string" &&
-    "created_at" in value && typeof value.created_at === "string"
+    "created_at" in value && typeof value.created_at === "string" &&
+    // 文字でも日時として読めないもの（"not-a-date" など）は通さない
+    !Number.isNaN(Date.parse(value.created_at))
   );
 }
 
@@ -46,8 +48,11 @@ function isCourseList(value: unknown): value is Course[] {
 }
 
 // GET /api/courses
-export function fetchCourses(): Promise<ApiResult<Course[]>> {
-  return getData("/api/courses", isCourseList);
+export async function fetchCourses(): Promise<ApiResult<Course[]>> {
+  const result = await getData("/api/courses", isCourseList);
+  // 一覧の 404 は「見つからない授業」ではなく API の失敗なので、W6 の文言にする
+  if (!result.ok && result.reason === "notFound") return { ok: false, reason: "server" };
+  return result;
 }
 
 // GET /api/courses/{id}
