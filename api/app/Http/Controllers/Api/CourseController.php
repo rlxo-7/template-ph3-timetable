@@ -28,10 +28,11 @@ class CourseController extends Controller
         return CourseResource::collection($courses);
     }
 
-    // GET /api/courses/{course}（タグ名の配列も付ける）
+    // GET /api/courses/{course}（タグ名の配列とレビューも付ける）
     public function show(Course $course)
     {
-        $course->load('tags');
+        // レビューを書いた人もまとめて読み込む（レビューごとに取りに行くと、件数の分だけ問い合わせが増える）
+        $course->load(['tags', 'reviews' => fn ($query) => $query->orderBy('id'), 'reviews.user']);
 
         return new CourseResource($course);
     }
