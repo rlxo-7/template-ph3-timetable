@@ -8,6 +8,11 @@ export type LoadResult =
   | { ok: false; reason: "server" | "network" }
   | { ok: false; reason: "invalid"; ids: number[] };
 
+// 数で、しかも NaN や Infinity でない値だけ true（typeof NaN も "number" なので、Number.isFinite でも確かめる）
+function isFiniteNumber(value: unknown): value is number {
+  return typeof value === "number" && Number.isFinite(value);
+}
+
 // W1 の Course の形に合う値だけ true を返す
 export function isCourse(value: unknown): value is Course {
   if (typeof value !== "object" || value === null || Array.isArray(value)) return false;
@@ -19,21 +24,21 @@ export function isCourse(value: unknown): value is Course {
     return false;
   }
   return (
-    typeof value.id === "number" &&
+    isFiniteNumber(value.id) &&
     typeof value.code === "string" &&
     typeof value.name === "string" &&
     (typeof value.teacher === "string" || value.teacher === null) &&
     (value.day === 1 || value.day === 2 || value.day === 3 || value.day === 4 || value.day === 5) &&
-    typeof value.period === "number" &&
+    isFiniteNumber(value.period) &&
     typeof value.room === "string" &&
-    typeof value.credits === "number" &&
+    isFiniteNumber(value.credits) &&
     typeof value.required === "boolean"
   );
 }
 
 // 形が合わなかった値から、数として読める id を取り出す（無ければ undefined）
 function idOf(value: unknown): number | undefined {
-  if (typeof value === "object" && value !== null && "id" in value && typeof value.id === "number") {
+  if (typeof value === "object" && value !== null && "id" in value && isFiniteNumber(value.id)) {
     return value.id;
   }
   return undefined;
