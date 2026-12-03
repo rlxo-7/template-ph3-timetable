@@ -34,7 +34,9 @@ export function isReview(value: unknown): value is Review {
     "id" in value && typeof value.id === "number" &&
     "body" in value && typeof value.body === "string" &&
     "author" in value && typeof value.author === "string" &&
-    "created_at" in value && typeof value.created_at === "string"
+    "created_at" in value && typeof value.created_at === "string" &&
+    // 文字でも日時として読めないもの（"not-a-date" など）は通さない
+    !Number.isNaN(Date.parse(value.created_at))
   );
 }
 

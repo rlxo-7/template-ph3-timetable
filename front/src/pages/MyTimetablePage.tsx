@@ -37,7 +37,10 @@ export function MyTimetablePage() {
       {coursesState.status === "loading" && <p>読み込み中</p>}
       {coursesState.status === "error" && <p className="text-red-700">{errorMessages[coursesState.reason]}</p>}
       {coursesState.status === "success" && <AddCourseForm courses={coursesState.data} onAdd={handleAdd} />}
-      {notice !== null && <p className="rounded bg-amber-100 p-2 text-amber-800">{notice}</p>}
+      {/* 知らせの入れ物は常に置き、中の文だけを出し入れする（文が出たときに読み上げソフトが知らせてくれる） */}
+      <div role="status">
+        {notice !== null && <p className="rounded bg-amber-100 p-2 text-amber-800">{notice}</p>}
+      </div>
       <MyCourseList courses={myCourses} onRemove={handleRemove} />
       <div className="overflow-x-auto">
         <TimetableGrid courses={myCourses} />
