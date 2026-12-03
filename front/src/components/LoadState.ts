@@ -9,6 +9,7 @@ export type LoadState<T> =
 // 失敗の理由ごとに、画面に出す文言
 export const errorMessages: Record<FailReason, string> = {
   network: "通信できませんでした",
+  unauthorized: "ログインしてください",
   notFound: "授業が見つかりません",
   server: "授業を読み込めませんでした",
   invalid: "授業のデータに不備があります",

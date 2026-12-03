@@ -1,36 +1,49 @@
 import { useState } from "react";
-import { Link, Outlet, useOutletContext } from "react-router";
-import type { Course } from "../types.ts";
+import { Link, Outlet } from "react-router";
+import { AuthProvider, useAuth } from "../auth/AuthContext.tsx";
 
-// 枠から中の画面に渡すもの
-export type LayoutContext = {
-  myCourses: Course[];
-  setMyCourses: (courses: Course[]) => void;
-};
+// ヘッダー：ナビゲーションと、ログイン中の人の名前・ログアウト
+function Header() {
+  const { auth, signOut } = useAuth();
+  const [logoutFailed, setLogoutFailed] = useState(false);
 
-// 中の画面から、枠の値を受け取る
-export function useLayoutContext(): LayoutContext {
-  return useOutletContext<LayoutContext>();
-}
-
-// すべての画面に共通の枠：ナビゲーションと、自分の時間割の状態を持つ
-export function Layout() {
-  // 自分の時間割は、どの画面に切り替えても消えないように枠に置く（保存はしない）
-  const [myCourses, setMyCourses] = useState<Course[]>([]);
+  async function handleLogout() {
+    const ok = await signOut();
+    setLogoutFailed(!ok); // 失敗したらログインしたままにして、知らせる
+  }
 
   return (
-    <div className="flex flex-col gap-4 p-4">
-      <nav className="flex gap-4 border-b border-slate-300 pb-2">
-        <Link to="/" className="text-blue-700 underline">
-          自分の時間割
-        </Link>
-        <Link to="/courses" className="text-blue-700 underline">
-          授業の一覧
-        </Link>
+    <header className="flex flex-wrap items-center gap-4 border-b border-slate-300 pb-2">
+      <nav className="flex gap-4">
+        <Link to="/" className="text-blue-700 underline">自分の時間割</Link>
+        <Link to="/courses" className="text-blue-700 underline">授業の一覧</Link>
       </nav>
-      <main>
-        <Outlet context={{ myCourses, setMyCourses } satisfies LayoutContext} />
-      </main>
-    </div>
+      <div className="ml-auto flex items-center gap-2 text-sm">
+        {auth.status === "authenticated" && (
+          <>
+            <span>{auth.user.name} さん</span>
+            <button type="button" onClick={handleLogout} className="rounded border border-slate-300 px-2">
+              ログアウト
+            </button>
+          </>
+        )}
+        {auth.status === "guest" && <Link to="/login" className="text-blue-700 underline">ログイン</Link>}
+        {logoutFailed && <span className="text-red-700">ログアウトできませんでした</span>}
+      </div>
+    </header>
+  );
+}
+
+// すべての画面に共通の枠。ログイン状態は AuthProvider が持つ
+export function Layout() {
+  return (
+    <AuthProvider>
+      <div className="flex flex-col gap-4 p-4">
+        <Header />
+        <main>
+          <Outlet />
+        </main>
+      </div>
+    </AuthProvider>
   );
 }
