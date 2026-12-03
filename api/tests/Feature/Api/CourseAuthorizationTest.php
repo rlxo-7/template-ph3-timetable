@@ -56,6 +56,16 @@ class CourseAuthorizationTest extends TestCase
         $this->assertDatabaseHas('courses', ['id' => $course->id, 'credits' => 2]);
     }
 
+    public function test_学生は決まりに合わない値で更新しても422ではなく403になる(): void
+    {
+        $course = CourseFactory::new()->create(['credits' => 2]);
+        $this->actingAs(User::factory()->create(), 'sanctum')
+            ->patchJson("/api/courses/{$course->id}", ['code' => 'CS101', 'credits' => 0])
+            ->assertStatus(403)
+            ->assertJsonMissingPath('errors');
+        $this->assertDatabaseHas('courses', ['id' => $course->id, 'credits' => 2]);
+    }
+
     public function test_職員は授業を更新できる(): void
     {
         $course = CourseFactory::new()->create(['credits' => 2]);

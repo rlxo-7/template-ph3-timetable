@@ -170,6 +170,15 @@ class CourseValidationTest extends TestCase
         $this->assertDatabaseHas('courses', ['id' => $course->id, 'credits' => 3, 'name' => $course->name, 'room' => 'J302']);
     }
 
+    public function test_更新でも決まりに合わない値には変えられない(): void
+    {
+        $course = CourseFactory::new()->create(['day' => 5, 'period' => 6, 'room' => 'J302', 'credits' => 2]);
+        $this->actingAs($this->admin, 'sanctum')
+            ->patchJson("/api/courses/{$course->id}", ['credits' => 5])
+            ->assertStatus(422)->assertJsonValidationErrors(['credits']);
+        $this->assertDatabaseHas('courses', ['id' => $course->id, 'credits' => 2]);
+    }
+
     public function test_ない授業は更新できない(): void
     {
         $this->actingAs($this->admin, 'sanctum')->patchJson('/api/courses/99999', ['credits' => 3])->assertStatus(404);

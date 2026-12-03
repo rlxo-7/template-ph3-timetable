@@ -56,10 +56,13 @@ class MyEntryTest extends TestCase
     {
         $course = CourseFactory::new()->create();
         TimetableEntryFactory::new()->create(['course_id' => $course->id]);
+        $other = User::factory()->create();
 
-        $this->actingAs(User::factory()->create(), 'sanctum')
+        $this->actingAs($other, 'sanctum')
             ->postJson('/api/me/entries', ['course_id' => $course->id])
             ->assertStatus(201);
+        // 201 だけでなく、別の学生の申請として行が入ったかも見る
+        $this->assertDatabaseHas('timetable_entries', ['user_id' => $other->id, 'course_id' => $course->id, 'status' => 'pending']);
     }
 
     public function test_ない授業は申請できない(): void
