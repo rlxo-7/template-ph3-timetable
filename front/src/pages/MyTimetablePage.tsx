@@ -38,8 +38,11 @@ export function MyTimetablePage() {
     }
     const result = await createEntry(course.id);
     if (result.ok) {
-      // 状態の配列は書き換えず、新しい配列を作る
-      setEntriesState({ status: "success", data: [...entries, result.data] });
+      // 状態の配列は書き換えず、新しい配列を作る。
+      // 続けて入れたときに前の分を消さないよう、変数の entries ではなく今の状態（prev）に足す
+      setEntriesState((prev) =>
+        prev.status === "success" ? { status: "success", data: [...prev.data, result.data] } : prev,
+      );
       setNotice(null);
     } else if (result.reason === "validation") {
       setNotice(result.errors.course_id?.[0] ?? "申請できませんでした");
@@ -52,7 +55,9 @@ export function MyTimetablePage() {
   async function handleRemove(entry: Entry) {
     const result = await deleteEntry(entry.id);
     if (result.ok) {
-      setEntriesState({ status: "success", data: entries.filter((my) => my.id !== entry.id) });
+      setEntriesState((prev) =>
+        prev.status === "success" ? { status: "success", data: prev.data.filter((my) => my.id !== entry.id) } : prev,
+      );
       setNotice(null);
     } else if (result.reason !== "unauthorized") {
       setNotice(errorMessages[result.reason]);
@@ -63,7 +68,10 @@ export function MyTimetablePage() {
     <section className="flex flex-col gap-4">
       <h1 className="text-xl font-bold">自分の時間割</h1>
       {coursesState.status === "error" && <p className="text-red-700">{errorMessages[coursesState.reason]}</p>}
-      {coursesState.status === "success" && <AddCourseForm courses={coursesState.data} onAdd={handleAdd} />}
+      {/* 自分の時間割が届く前に入れると、同じコマの確かめが既存の申請を見落とすので、両方届いてから出す */}
+      {coursesState.status === "success" && entriesState.status === "success" && (
+        <AddCourseForm courses={coursesState.data} onAdd={handleAdd} />
+      )}
       {/* 知らせの入れ物は常に置き、中の文だけを出し入れする（文が出たときに読み上げソフトが知らせてくれる） */}
       <div role="status">
         {notice !== null && <p className="rounded bg-amber-100 p-2 text-amber-800">{notice}</p>}
