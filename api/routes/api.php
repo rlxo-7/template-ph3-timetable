@@ -15,3 +15,7 @@ Route::get('/user', function (Request $request) {
 // W5：授業の一覧と1件。{course} が数字でなければルートに合わず 404 になる
 Route::get('/courses', [CourseController::class, 'index']);
 Route::get('/courses/{course}', [CourseController::class, 'show'])->whereNumber('course');
+
+// W8：授業の登録と更新（W10 で教務課の人だけに絞る）
+Route::post('/courses', [CourseController::class, 'store']);
+Route::patch('/courses/{course}', [CourseController::class, 'update'])->whereNumber('course');
